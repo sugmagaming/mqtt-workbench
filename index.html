@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MQTT Workbench — MQTT 5.0 &amp; 3.1.1 Client for JetBrains IDEs</title>
+  <meta name="description" content="A modern, lightweight MQTT 5.0 and MQTT 3.1.1 client and debugger built directly inside IntelliJ IDEA, PyCharm, WebStorm, CLion, GoLand, Rider, and PhpStorm." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-alt: #0f172a;
+      --card: #131c31;
+      --border: #24324d;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --teal: #2dd4bf;
+      --teal-soft: #5eead4;
+      --blue: #60a5fa;
+      --indigo: #818cf8;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -5%, rgba(45, 212, 191, 0.14), transparent 65%),
+        radial-gradient(800px 400px at 85% 0%, rgba(129, 140, 248, 0.16), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--teal-soft); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(36, 50, 77, 0.55);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+    .nav-links { display: flex; gap: 20px; font-size: 0.9rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    /* Hero */
+    .hero { padding: 72px 0 56px; text-align: center; }
+    .hero-icon { margin: 0 auto 22px; width: 72px; height: 72px; display: block; }
+    h1 {
+      margin: 0 auto;
+      max-width: 760px;
+      font-size: clamp(2rem, 4.4vw, 3.1rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, var(--teal), var(--blue), var(--indigo));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p {
+      margin: 18px auto 28px;
+      max-width: 660px;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.32);
+      color: var(--teal-soft);
+      letter-spacing: 0.02em;
+    }
+    .badge-indigo {
+      background: rgba(129, 140, 248, 0.12);
+      border-color: rgba(129, 140, 248, 0.36);
+      color: #c7d2fe;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #14b8a6, #6366f1);
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background: var(--card);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .compat-note {
+      margin-top: 18px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    section { padding: 48px 0; }
+    .section-title {
+      font-size: 1.6rem;
+      margin: 0 0 10px;
+      letter-spacing: -0.015em;
+    }
+    .section-sub { margin: 0 0 28px; color: var(--muted); max-width: 680px; }
+
+    /* Feature Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--teal);
+      flex-shrink: 0;
+    }
+    .dot-blue { background: var(--blue); }
+    .dot-indigo { background: var(--indigo); }
+    .card p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+    /* Two-column panels */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    ol.steps { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.94rem; }
+    ol.steps li { margin-bottom: 10px; }
+    ol.steps strong { color: var(--text); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--teal-soft);
+    }
+    pre {
+      margin: 12px 0 0;
+      padding: 14px 16px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .privacy-list { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.93rem; }
+    .privacy-list li { margin-bottom: 8px; }
+    .privacy-list strong { color: var(--text); }
+
+    footer {
+      margin-top: 32px;
+      padding: 28px 0 42px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .footer-links { display: flex; gap: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a class="brand" href="#">
+        <svg width="28" height="28" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="2" y="2" width="36" height="36" rx="9" fill="#0F172A"/>
+          <rect x="2.75" y="2.75" width="34.5" height="34.5" rx="8.25" stroke="#5EEAD4" stroke-width="1.5" stroke-opacity="0.55"/>
+          <path d="M11 26C11 19.9249 15.9249 15 22 15H25" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M11 26C11 22.134 14.134 19 18 19H25" stroke="#93C5FD" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="11" cy="26" r="3.2" fill="#5EEAD4"/>
+          <circle cx="28" cy="15" r="3.2" fill="#5EEAD4"/>
+          <circle cx="28" cy="26" r="3.2" fill="#A5B4FC"/>
+          <path d="M14.2 26H24.8" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.5 2.5"/>
+        </svg>
+        <span>MQTT Workbench</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#install">Setup</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#support">Support</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <svg class="hero-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="2" y="2" width="36" height="36" rx="9" fill="#0F172A"/>
+        <rect x="2.75" y="2.75" width="34.5" height="34.5" rx="8.25" stroke="#5EEAD4" stroke-width="1.5" stroke-opacity="0.55"/>
+        <path d="M11 26C11 19.9249 15.9249 15 22 15H25" stroke="#5EEAD4" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M11 26C11 22.134 14.134 19 18 19H25" stroke="#93C5FD" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="11" cy="26" r="3.2" fill="#5EEAD4"/>
+        <circle cx="28" cy="15" r="3.2" fill="#5EEAD4"/>
+        <circle cx="28" cy="26" r="3.2" fill="#A5B4FC"/>
+        <path d="M14.2 26H24.8" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.5 2.5"/>
+      </svg>
+
+      <h1>Debug <span class="gradient-text">MQTT 5.0 &amp; 3.1.1</span> Without Leaving Your JetBrains IDE</h1>
+      <p>
+        A fast, modern, lightweight MQTT client built directly into IntelliJ IDEA, PyCharm, WebStorm, CLion,
+        GoLand, Rider, and PhpStorm. Connect to local Mosquitto, EMQX, HiveMQ, or AWS IoT Core in seconds.
+      </p>
+
+      <div class="badges">
+        <span class="badge">MQTT 5.0 &amp; 3.1.1</span>
+        <span class="badge">TCP / TLS / WS / WSS</span>
+        <span class="badge badge-indigo">Local Mosquitto Ready</span>
+        <span class="badge badge-indigo">30-Day Free Trial</span>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#install">Get Started</a>
+        <a class="btn btn-secondary" href="https://github.com/sugmagaming/mqtt-workbench/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a>
+      </div>
+
+      <div class="compat-note">
+        Compatible with JetBrains IDE builds <strong>2024.3, 2025.x, and 2026.x+</strong> (<code>since-build 243</code>, open-ended forward support).
+      </div>
+    </header>
+
+    <section id="features">
+      <h2 class="section-title">Everything You Need for Day-to-Day MQTT Debugging</h2>
+      <p class="section-sub">
+        Powered by <code>hivemq-mqtt-client</code> and designed to match native JetBrains Light &amp; Dark themes.
+      </p>
+
+      <div class="grid">
+        <article class="card">
+          <h3><span class="dot"></span>MQTT 5.0 &amp; 3.1.1 + Mosquitto Diagnostics</h3>
+          <p>
+            Ships with a ready-to-use <code>Local Mosquitto (127.0.0.1:1883)</code> profile. Plain-English diagnostics
+            explain refused local ports, <code>allow_anonymous true</code> auth failures, TLS handshake issues, and protocol mismatches.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3><span class="dot dot-blue"></span>TLS, Custom CA, WebSockets &amp; PasswordSafe</h3>
+          <p>
+            Supports TCP, TLS/SSL (custom CA PEM certificate or local dev self-signed trust toggle), and
+            <code>ws://</code> / <code>wss://</code> WebSockets. Broker passwords are stored exclusively in JetBrains PasswordSafe—never plain XML.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3><span class="dot dot-indigo"></span>Live Hierarchical Topic Tree</h3>
+          <p>
+            Automatically organizes incoming messages into an expandable topic hierarchy with live message counts,
+            <code>[R]</code> retained indicators, and one-click subtree filtering.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3><span class="dot"></span>Auto JSON / UTF-8 / Hex Payload Inspector</h3>
+          <p>
+            Auto-detects and pretty-prints JSON payloads, displays clean UTF-8 text, or renders a 16-byte Hex+ASCII dump for
+            binary frames. Inspect MQTT 5 <code>content-type</code> and User Properties with one-click copy.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3><span class="dot dot-blue"></span>Publish Composer &amp; Saved Presets</h3>
+          <p>
+            Publish test payloads with QoS <code>0</code>, <code>1</code>, or <code>2</code>, retain flag, custom MQTT 5 content type,
+            built-in JSON formatter, and reusable presets saved per broker profile.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3><span class="dot dot-indigo"></span>Wildcard Search &amp; <code>.jsonl</code> Export</h3>
+          <p>
+            Filter captured traffic by MQTT wildcards (<code>+</code>, <code>#</code>) or payload text, pause/resume the stream
+            without losing your place, and export captures to newline-delimited JSON (<code>.jsonl</code>) with Base64 fallback for binary payloads.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 class="section-title">Quick Install &amp; Local Mosquitto Setup</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>Install in Any JetBrains IDE</h3>
+          <ol class="steps">
+            <li>Open <strong>Settings → Plugins</strong> inside IntelliJ IDEA, PyCharm, WebStorm, CLion, GoLand, Rider, or PhpStorm.</li>
+            <li>Search for <strong>MQTT Workbench</strong> on the Marketplace (or click the gear icon → <strong>Install Plugin from Disk...</strong> if installing a release <code>.zip</code>).</li>
+            <li>Restart the IDE and open the <strong>MQTT Workbench</strong> tool window in the bottom dock.</li>
+            <li>Click <strong>Connect</strong> on the pre-seeded <code>Local Mosquitto</code> profile—or click <strong>+ New</strong> to configure TLS, WebSockets, or cloud brokers.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Local Mosquitto 2.x Tip</h3>
+          <p>
+            Mosquitto 2.x disables anonymous remote connections by default. For local development in
+            <code>mosquitto.conf</code>:
+          </p>
+          <pre>listener 1883 127.0.0.1
+allow_anonymous true</pre>
+          <p style="margin-top: 10px;">
+            Prefer authentication? Leave <code>allow_anonymous false</code> and enter your username and password in the
+            <strong>Edit Profile</strong> dialog—credentials are saved securely in your OS keychain via JetBrains PasswordSafe.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <h2 class="section-title">Privacy &amp; Data Handling</h2>
+      <div class="card">
+        <ul class="privacy-list">
+          <li><strong>No telemetry or external servers:</strong> MQTT Workbench makes zero outbound requests except to the exact MQTT broker host and port you explicitly configure and connect to.</li>
+          <li><strong>Zero plain-text passwords:</strong> Passwords are stored solely in JetBrains <code>PasswordSafe</code> (backed by your operating system's credential store), never written to <code>mqtt-workbench.xml</code>.</li>
+          <li><strong>Local message buffers:</strong> Captured messages stay in memory inside your IDE session and are only written to disk when you explicitly click <strong>Export .jsonl</strong>.</li>
+          <li><strong>No account required:</strong> Profile settings live locally in your IDE configuration directory.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="support">
+      <h2 class="section-title">Support &amp; Feedback</h2>
+      <div class="card">
+        <p style="margin-bottom: 12px;">
+          Running into a broker quirk, need a feature, or have a question about licensing? Reach out directly:
+        </p>
+        <p style="margin: 0 0 6px;">
+          <strong>Email:</strong> <a href="mailto:sugmagamingofficial@gmail.com">sugmagamingofficial@gmail.com</a>
+        </p>
+        <p style="margin: 0;">
+          <strong>Bug Reports &amp; Feature Requests:</strong>
+          <a href="https://github.com/sugmagaming/mqtt-workbench/issues" target="_blank" rel="noopener noreferrer">github.com/sugmagaming/mqtt-workbench/issues</a>
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <div>&copy; 2026 <strong>sugmagaming</strong> · MQTT Workbench for JetBrains IDEs</div>
+      <div class="footer-links">
+        <a href="mailto:sugmagamingofficial@gmail.com">Contact</a>
+        <a href="https://github.com/sugmagaming/mqtt-workbench/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href="#privacy">Privacy</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
